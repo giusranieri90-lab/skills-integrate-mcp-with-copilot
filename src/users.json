@@ -1,0 +1,17 @@
+{
+  "admin": {
+    "password": "adminpass",
+    "role": "ADMINISTRATOR",
+    "name": "School Administrator"
+  },
+  "faculty": {
+    "password": "faculty123",
+    "role": "FACULTY",
+    "name": "Ms. Rivera"
+  },
+  "student": {
+    "password": "student123",
+    "role": "STUDENT",
+    "name": "Jordan Student"
+  }
+}
