@@ -57,6 +57,20 @@ section h3 {
   color: #1a237e;
 }
 
+#login-container,
+#dashboard-container {
+  margin-bottom: 30px;
+}
+
+#dashboard-actions {
+  list-style: disc;
+  padding-left: 20px;
+}
+
+#dashboard-actions li {
+  margin-bottom: 8px;
+}
+
 .activity-card {
   margin-bottom: 15px;
   padding: 15px;

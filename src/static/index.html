@@ -13,6 +13,27 @@
     </header>
 
     <main>
+      <section id="dashboard-container" class="hidden">
+        <h3 id="dashboard-title"></h3>
+        <p id="dashboard-summary"></p>
+        <ul id="dashboard-actions"></ul>
+      </section>
+
+      <section id="login-container">
+        <h3>Login</h3>
+        <form id="login-form">
+          <div class="form-group">
+            <label for="username">Username:</label>
+            <input type="text" id="username" required placeholder="admin, faculty, or student" />
+          </div>
+          <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" required placeholder="Enter your password" />
+          </div>
+          <button type="submit">Login</button>
+        </form>
+      </section>
+
       <section id="activities-container">
         <h3>Available Activities</h3>
         <div id="activities-list">

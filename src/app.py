@@ -5,9 +5,11 @@ A super simple FastAPI application that allows students to view and sign up
 for extracurricular activities at Mergington High School.
 """
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import RedirectResponse
+import json
 import os
 from pathlib import Path
 
@@ -18,6 +20,18 @@ app = FastAPI(title="Mergington High School API",
 current_dir = Path(__file__).parent
 app.mount("/static", StaticFiles(directory=os.path.join(Path(__file__).parent,
           "static")), name="static")
+
+security = HTTPBasic()
+
+def load_users():
+    users_path = Path(__file__).parent / "users.json"
+    try:
+        with users_path.open("r", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+users = load_users()
 
 # In-memory activity database
 activities = {
@@ -86,6 +100,73 @@ def root():
 @app.get("/activities")
 def get_activities():
     return activities
+
+
+def verify_user(credentials: HTTPBasicCredentials):
+    user = users.get(credentials.username)
+    if not user or credentials.password != user.get("password"):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid username or password",
+            headers={"WWW-Authenticate": "Basic"}
+        )
+    return {
+        "username": credentials.username,
+        "name": user["name"],
+        "role": user["role"]
+    }
+
+
+@app.post("/auth/login")
+def login(credentials: HTTPBasicCredentials = Depends(security)):
+    user = verify_user(credentials)
+    return {
+        "message": f"Logged in as {user['name']}",
+        "username": user["username"],
+        "name": user["name"],
+        "role": user["role"]
+    }
+
+
+@app.get("/dashboard")
+def dashboard(credentials: HTTPBasicCredentials = Depends(security)):
+    user = verify_user(credentials)
+    role = user["role"]
+    if role == "ADMINISTRATOR":
+        dashboard = {
+            "title": "Administrator Dashboard",
+            "summary": "Manage activities, review signups, and monitor student and faculty operations.",
+            "actions": [
+                "View all activities",
+                "Review registration requests",
+                "Manage user roles"
+            ]
+        }
+    elif role == "FACULTY":
+        dashboard = {
+            "title": "Faculty Dashboard",
+            "summary": "Review your activity enrollments and help students join the right programs.",
+            "actions": [
+                "See enrolled students",
+                "Monitor activity availability",
+                "Help students register"
+            ]
+        }
+    else:
+        dashboard = {
+            "title": "Student Dashboard",
+            "summary": "Browse activities and sign up for the clubs and sports you love.",
+            "actions": [
+                "View available activities",
+                "Sign up for a class",
+                "See your current registrations"
+            ]
+        }
+
+    return {
+        "user": user,
+        "dashboard": dashboard
+    }
 
 
 @app.post("/activities/{activity_name}/signup")
